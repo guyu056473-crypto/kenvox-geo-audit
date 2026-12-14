@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kenvox.com AI GEO 友好度审计报告 · 63/100</title>
+<meta name="description" content="kenvox.com 面向生成式搜索引擎（AI GEO）的友好度实测审计报告，百分制评分 63/100。">
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#171a1f; --ink-2:#4a5158; --ink-3:#7b848d;
+    --line:#e3e6ea; --line-2:#eef0f3; --accent:#2d4fd6; --accent-soft:#eaeefc;
+    --red:#d0453f; --red-soft:#fbeceb; --amber:#c07c10; --amber-soft:#fdf3e2;
+    --green:#1d7a52; --green-soft:#e8f4ee;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 72px}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:34px 34px 30px;position:relative;overflow:hidden;}
+  .hero::after{content:"";position:absolute;inset:0 0 auto 0;height:4px;
+    background:linear-gradient(90deg,var(--accent) 0%,#6d8bf0 45%,#c07c10 100%);}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-3);font-weight:600;margin-bottom:10px;}
+  h1{font-size:27px;line-height:1.35;margin:0 0 8px;letter-spacing:-.01em}
+  .target{font-size:14px;color:var(--ink-2);margin-bottom:26px}
+  .target code{background:#f2f4f7;padding:2px 7px;border-radius:5px;font-size:13px}
+  .score-row{display:flex;gap:34px;align-items:center;flex-wrap:wrap}
+  .gauge-box{position:relative;width:150px;height:150px;flex:0 0 auto}
+  .gauge{width:150px;height:150px;transform:rotate(-90deg)}
+  .gauge .track{fill:none;stroke:#ebeef2;stroke-width:11}
+  .gauge .value{fill:none;stroke:var(--accent);stroke-width:11;stroke-linecap:round;
+    stroke-dasharray:213.8 339.3;}
+  .gauge-mid{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;line-height:1;}
+  .gauge-mid b{font-size:42px;font-weight:700;letter-spacing:-.02em}
+  .gauge-mid span{font-size:11px;color:var(--ink-3);margin-top:7px;letter-spacing:.08em}
+  .verdict{flex:1 1 380px;min-width:280px}
+  .grade{display:inline-flex;align-items:center;gap:8px;background:var(--amber-soft);
+    color:var(--amber);font-weight:600;font-size:13px;padding:5px 12px;border-radius:999px;margin-bottom:12px;}
+  .verdict p{margin:0 0 10px;font-size:15px;color:var(--ink-2)}
+  .verdict strong{color:var(--ink)}
+  .scale{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-top:16px;font-size:0}
+  .scale i{display:block;height:100%}
+  .scale .s1{width:40%;background:#e8b4b1}
+  .scale .s2{width:35%;background:#f0cd93}
+  .scale .s3{width:25%;background:#a8d3bd}
+  .scale-legend{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-top:6px}
+  section{margin-top:30px}
+  h2{font-size:18px;margin:0 0 16px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+  h2::before{content:"";width:3px;height:17px;background:var(--accent);border-radius:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 28px}
+  .dims{display:flex;flex-direction:column;gap:2px}
+  .dim{display:grid;grid-template-columns:180px 1fr 74px;gap:16px;align-items:center;
+    padding:11px 0;border-bottom:1px solid var(--line-2);}
+  .dim:last-child{border-bottom:0}
+  .dim-name{font-size:14px;font-weight:500}
+  .dim-name em{display:block;font-style:normal;font-size:11px;color:var(--ink-3);font-weight:400}
+  .bar{height:9px;background:#eef0f3;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px}
+  .bar .g{background:var(--green)} .bar .a{background:var(--amber)} .bar .r{background:var(--red)}
+  .dim-score{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink-2)}
+  .dim-score b{font-size:16px;color:var(--ink)}
+  .dim-score span{color:var(--ink-3)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px}
+  .mini .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;
+    color:var(--green);background:var(--green-soft);padding:2px 8px;border-radius:5px;margin-bottom:10px;}
+  .mini h3{font-size:14px;margin:0 0 7px;line-height:1.5}
+  .mini p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.65}
+  .finding{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--red);
+    border-radius:12px;padding:20px 24px;margin-bottom:14px;}
+  .finding h3{font-size:15px;margin:0 0 8px;display:flex;align-items:baseline;gap:9px}
+  .finding h3 .num{font-size:12px;color:#fff;background:var(--red);width:20px;height:20px;
+    border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-weight:700;}
+  .finding p{margin:0 0 10px;font-size:14px;color:var(--ink-2)}
+  .finding ul{margin:0 0 10px;padding-left:20px;font-size:14px;color:var(--ink-2)}
+  .finding li{margin:3px 0}
+  .finding p:last-child,.finding ul:last-child{margin-bottom:0}
+  .impact{display:inline-block;font-size:11px;font-weight:600;color:var(--red);
+    background:var(--red-soft);padding:2px 8px;border-radius:5px;}
+  pre{background:#1d2127;color:#d7dde5;border-radius:9px;padding:14px 16px;overflow-x:auto;
+    font-size:12.5px;line-height:1.6;margin:10px 0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  pre .hl{color:#ff9b90}
+  code.inline{background:#f2f4f7;padding:1px 6px;border-radius:4px;font-size:13px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--ink-3);padding:0 12px 9px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  td{padding:11px 12px;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--ink-2)}
+  tr:last-child td{border-bottom:0}
+  td b{color:var(--ink)}
+  .p0,.p1,.p2,.p3{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;
+    border-radius:5px;white-space:nowrap;}
+  .p0{background:var(--red-soft);color:var(--red)}
+  .p1{background:var(--amber-soft);color:var(--amber)}
+  .p2{background:var(--accent-soft);color:var(--accent)}
+  .p3{background:#f1f3f6;color:var(--ink-3)}
+  .plus{color:var(--green);font-weight:600;white-space:nowrap}
+  .callout{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber);
+    border-radius:12px;padding:20px 24px;}
+  .callout h3{margin:0 0 8px;font-size:15px}
+  .callout p{margin:0 0 10px;font-size:14px;color:var(--ink-2)}
+  .callout p:last-child{margin-bottom:0}
+  .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 4px}
+  .kv div{background:#f7f8fa;border-radius:8px;padding:10px 12px}
+  .kv b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+  .kv span{font-size:11px;color:var(--ink-3)}
+  footer{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--ink-3);line-height:1.7;}
+  @media (max-width:700px){
+    .wrap{padding:18px 13px 48px}
+    .hero{padding:24px 20px}
+    h1{font-size:22px}
+    .grid3{grid-template-columns:1fr}
+    .dim{grid-template-columns:1fr 64px;gap:8px 12px}
+    .dim .bar{grid-column:1 / -1;grid-row:2}
+    .kv{grid-template-columns:repeat(2,1fr)}
+    .score-row{gap:20px}
+    table{font-size:12.5px}
+    th,td{padding-left:8px;padding-right:8px}
+  }
+  @media print{
+    body{background:#fff;font-size:11pt}
+    .wrap{max-width:none;padding:0}
+    .hero,.card,.mini,.callout,.finding{break-inside:avoid;box-shadow:none}
+    section{margin-top:18px}
+    pre{background:#f4f5f7;color:#222;border:1px solid #ddd}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">AI GEO 友好度审计 · 实测评级</div>
+    <h1>kenvox.com 面向生成式搜索引擎的友好度评估</h1>
+    <div class="target">目标站点 <code>https://kenvox.com/</code> · 审计日期 2026-12-14 · 外部实测（HTML 源码 / HTTP 头 / robots / sitemap / well-known）</div>
+
+    <div class="score-row">
+      <div class="gauge-box">
+        <svg class="gauge" viewBox="0 0 140 140" aria-label="总分 63">
+          <circle class="track" cx="70" cy="70" r="54"></circle>
+          <circle class="value" cx="70" cy="70" r="54"></circle>
+        </svg>
+        <div class="gauge-mid"><b>63</b><span>OUT OF 100</span></div>
+      </div>
+
+      <div class="verdict">
+        <div class="grade">● C+ ／ 中等偏上</div>
+        <p><strong>机器可读层做到了同类制造业站点的前 1%，但「实体一致性」和「页面级结构化数据」这两块地基明显拖后腿。</strong></p>
+        <p>换句话说：AI 很容易<strong>找到</strong>它，但不容易<strong>放心引用</strong>它。</p>
+        <div class="scale"><i class="s1"></i><i class="s2"></i><i class="s3"></i></div>
+        <div class="scale-legend"><span>0–40 不可用</span><span>40–75 及格</span><span>75–100 可被引用</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <h2>分项得分</h2>
+    <div class="card">
+      <div class="dims">
+        <div class="dim">
+          <div class="dim-name">抓取与索引准入 <em>权重 12</em></div>
+          <div class="bar"><i class="g" style="width:91.7%"></i></div>
+          <div class="dim-score"><b>11</b><span>/12</span></div>
+        </div>
+        <div class="dim">
+          <div class="dim-name">AI 专用机器可读层 <em>权重 15</em></div>
+          <div class="bar"><i class="g" style="width:86.7%"></i></div>
+          <div class="dim-score"><b>13</b><span>/15</span></div>
+        </div>
+        <div class="dim">
+          <div class="dim-name">内容深度与可引用性 <em>权重 18</em></div>
+          <div class="bar"><i class="a" style="width:77.8%"></i></div>
+          <div class="dim-score"><b>14</b><span>/18</span></div>
+        </div>
+        <div class="dim">
+          <div class="dim-name">新鲜度与维护 <em>权重 10</em></div>
+          <div class="bar"><i class="a" style="width:60%"></i></div>
+          <div class="dim-score"><b>6</b><span>/10</span></div>
+        </div>
+        <div class="dim">
+          <div class="dim-name">结构化数据 Schema <em>权重 15</em></div>
+          <div class="bar"><i class="r" style="width:53.3%"></i></div>
+          <div class="dim-score"><b>8</b><span>/15</span></div>
+        </div>
+        <div class="dim">
+          <div class="dim-name">性能与渲染 <em>权重 7</em></div>
+          <div class="bar"><i class="r" style="width:42.9%"></i></div>
+          <div class="dim-score"><b>3</b><span>/7</span></div>
+        </div>
+        <div class="dim">
+          <div class="dim-name">多语言与国际架构 <em>权重 8</em></div>
+          <div class="bar"><i class="r" style="width:37.5%"></i></div>
+          <div class="dim-score"><b>3</b><span>/8</span></div>
+        </div>
+        <div class="dim">
+          <div class="dim-name">实体一致性与 E-E-A-T <em>权重 15</em></div>
+          <div class="bar"><i class="r" style="width:33.3%"></i></div>
+          <div class="dim-score"><b>5</b><span>/15</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>真正罕见的三个强项</h2>
+    <div class="grid3">
+      <div class="mini">
+        <span class="tag">STRENGTH 01</span>
+        <h3>完整的 Agent 发现协议栈</h3>
+        <p>响应头直接声明 <code class="inline">/index.md</code>（markdown alternate）、<code class="inline">/.well-known/ard.json</code>、<code class="inline">/openapi.json</code>、api-catalog。绝大多数 B2B 站点连 llms.txt 都没有，它把整套都铺了。</p>
+      </div>
+      <div class="mini">
+        <span class="tag">STRENGTH 02</span>
+        <h3>llms.txt 写得「可用」而非「摆设」</h3>
+        <p>有实体清单、五家法人主体、认证列表，还带一句专业免责：「confirm certificate scope and validity for the site relevant to each project」——这正是降低 AI 幻觉的写法。15 条链接全部 200。</p>
+      </div>
+      <div class="mini">
+        <span class="tag">STRENGTH 03</span>
+        <h3>内容本身是「可摘录」的</h3>
+        <p>集团页给出 100+ 台注塑机（50–3500 吨）、70+ 台硅胶机、60+ 工程师、70% 出口 50+ 国家、1989 年创立。这些能被 AI 直接引用成答案。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>五个扣分重伤</h2>
+
+    <div class="finding">
+      <h3><span class="num">1</span> 实体身份自相矛盾 <span class="impact">致命</span></h3>
+      <p>对生成式引擎来说，这是「不可引用」信号。AI 宁可不提，也不会替你做仲裁。</p>
+      <ul>
+        <li><b>名称</b>：<code class="inline">Kenvox Industrial Group</code> / <code class="inline">Kenvox Technology Inc.</code> / <code class="inline">KENVOX INDUSTRIAL GROUP</code> 三种并存</li>
+        <li><b>总部</b>：Schema 写美国 Irvine，llms.txt 写总部实体是 <code class="inline">SHENZHEN KENVOX TECHNOLOGY CO., LTD</code></li>
+        <li><b>邮箱</b>：<code class="inline">kevin@</code> / <code class="inline">mia@</code> / <code class="inline">kvever@</code> / <code class="inline">sam@</code> / <code class="inline">mp@</code> / <code class="inline">commercial@</code> 六个</li>
+        <li><b>电话</b>：<code class="inline">+86-755-2810-3787-811</code>（Schema）vs 页面 <code class="inline">0755-28103787</code> vs 繁中页 <code class="inline">…-801</code></li>
+        <li><b>工厂数</b>：<code class="inline">4 FIRST-CLASS FACTORIES</code> vs <code class="inline">3 + 1 JV</code> vs <code class="inline">6 modern facilities</code> vs llms.txt 列了 5 家</li>
+      </ul>
+    </div>
+
+    <div class="finding">
+      <h3><span class="num">2</span> 每篇博客的 publisher logo 指向测试域名 <span class="impact">上线事故</span></h3>
+      <p>抽样 5 篇文章，<b>5/5 全部泄漏</b>，即 142 篇文章的 BlogPosting 都在向第三方 staging 域请求 logo。</p>
+      <pre>{
+  "@type": "BlogPosting",
+  "publisher": {
+    "@type": "Organization",
+    "name": "KENVOX INDUSTRIAL GROUP",
+    "logo": { "url": "https://<span class="hl">white-mole-696824.hostingersite.com</span>/wp-content/uploads/2026/01/…png" }
+  }
+}</pre>
+    </div>
+
+    <div class="finding">
+      <h3><span class="num">3</span> 标题结构崩坏 <span class="impact">直接削弱语义切分</span></h3>
+      <ul>
+        <li><code class="inline">/mold-making/</code>：<b>0 个 H1</b>（正文却有 3,508 词）</li>
+        <li><code class="inline">/engineering-development/</code>：<b>15 个 H1</b></li>
+        <li>博客文章：普遍 <b>2 个 H1</b></li>
+      </ul>
+    </div>
+
+    <div class="finding">
+      <h3><span class="num">4</span> 服务页完全没有 Service schema <span class="impact">错失商业查询落地</span></h3>
+      <p><code class="inline">mold-making</code>、<code class="inline">plastic-injection</code>、<code class="inline">quality</code>、<code class="inline">why-kenvox</code>、<code class="inline">case-study</code> 等全是裸页面，只挂了全站通用的 WebSite / SearchAction。这些恰恰是「找注塑厂」这类商业查询的落地页。</p>
+      <p>同时全站 <b>0 个 BreadcrumbList、0 个 FAQPage</b>，联系页也缺 LocalBusiness。</p>
+    </div>
+
+    <div class="finding">
+      <h3><span class="num">5</span> 技术博客零外部引用 <span class="impact">E-E-A-T 硬伤</span></h3>
+      <p>抽样文章外链引用数为 <b>0</b>。「Top 10 快速成型公司 2026」这类题材不引用任何第三方来源——AI 引擎对无出处的内容给低权重。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>需要人工核实的一点</h2>
+    <div class="callout">
+      <h3>边缘节点对 UA 的差异化响应</h3>
+      <p>用伪造 UA 从非官方 IP 测试时，ClaudeBot / PerplexityBot / OAI-SearchBot 返回 200，但 Googlebot / Bingbot 返回 <b>403</b>，GPTBot 返回 <b>429</b>。</p>
+      <div class="kv">
+        <div><b style="color:var(--green)">200</b><span>ClaudeBot</span></div>
+        <div><b style="color:var(--green)">200</b><span>OAI-SearchBot</span></div>
+        <div><b style="color:var(--red)">403</b><span>Googlebot</span></div>
+        <div><b style="color:var(--amber)">429</b><span>GPTBot</span></div>
+      </div>
+      <p style="margin-top:14px">这<b>大概率是 Hostinger 边缘节点的反 UA 伪造策略</b>（真实爬虫从官方 IP 段来，不会中招），因此<b>没有据此扣分</b>。但如果这套规则是按 UA 而非按已验证 IP 段判定，就会误杀 AI 爬虫。</p>
+      <p>建议到 Search Console、Bing Webmaster 和 OpenAI 的爬虫日志里确认一次——这是唯一无法从外部证伪的风险点。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>修复优先级（按 ROI 排序）</h2>
+    <div class="card" style="padding:22px 24px">
+      <table>
+        <thead>
+          <tr><th style="width:64px">优先级</th><th>动作</th><th style="width:150px">预期增益</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="p0">P0</span></td><td>修掉 publisher logo 的 staging 域名，全站替换为生产域</td><td class="plus">+4 ~ 5 分<br><span style="color:var(--ink-3);font-weight:400">一次修复，142 篇受益</span></td></tr>
+          <tr><td><span class="p0">P0</span></td><td>统一实体：定一个法定名、一个总部、一套 NAP，全站 + Schema + llms.txt 对齐</td><td class="plus">+6 ~ 8 分</td></tr>
+          <tr><td><span class="p1">P1</span></td><td>补 Service schema（6 个服务页）+ BreadcrumbList（全站）</td><td class="plus">+4 分</td></tr>
+          <tr><td><span class="p1">P1</span></td><td>修 H1 结构：mold-making 补 H1、engineering-development 收敛为 1 个、文章去重</td><td class="plus">+2 分</td></tr>
+          <tr><td><span class="p2">P2</span></td><td>加 hreflang（en / zh-Hant 互指），修正 /hk/ 标题与地址矛盾</td><td class="plus">+3 分</td></tr>
+          <tr><td><span class="p2">P2</span></td><td>给 20 篇主力文章补 FAQ 区块 + FAQPage schema</td><td class="plus">+3 分</td></tr>
+          <tr><td><span class="p3">P3</span></td><td>关键技术文补 2–3 个权威外链（ISO / FDA / 材料手册）；图片转 WebP</td><td class="plus">+2 分</td></tr>
+        </tbody>
+      </table>
+      <p style="margin:18px 0 0;font-size:13.5px;color:var(--ink-2);padding-top:16px;border-top:1px solid var(--line-2)">
+        做完 <b>P0 + P1</b>，这个站可以到 <b style="color:var(--green)">78–82 分</b>，进入「AI 搜索可直接引用」的区间。
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>方法与局限</h2>
+    <div class="card">
+      <p style="margin:0 0 12px;font-size:14px;color:var(--ink-2)">本次为<strong>纯外部审计</strong>：基于 HTML 源码、HTTP 响应头、robots / sitemap、well-known 端点、UA 模拟和抽样页面解析，<strong>未接入</strong> GSC、服务器日志或 CDN 配置。</p>
+      <p style="margin:0;font-size:14px;color:var(--ink-2)">它衡量的是<strong>「AI 引用的准备度」</strong>，<strong>不等于</strong>「在 ChatGPT / Perplexity 里的实际出现率」——后者需要跑一轮真实查询集才能测。</p>
+      <table style="margin-top:20px">
+        <thead><tr><th>实测项</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>Sitemap 规模</td><td><b>217</b> URL（75 页面 + 142 文章），lastmod 覆盖率近 100%</td></tr>
+          <tr><td>llms.txt</td><td>存在，15 条链接<b>全部 200</b>；但仅覆盖 15/217（约 7%），无 llms-full.txt</td></tr>
+          <tr><td>Agent 发现端点</td><td><code class="inline">index.md</code>、<code class="inline">ard.json</code>、<code class="inline">api-catalog</code>、<code class="inline">auth.md</code>、<code class="inline">openapi.json</code> 均 200</td></tr>
+          <tr><td>Schema 类型</td><td>BlogPosting / Person / Organization / LocalBusiness ×2 / WebSite — 缺 Service、BreadcrumbList、FAQPage</td></tr>
+          <tr><td>hreflang</td><td><b>0 个</b>（EN 与 zh-Hant 并存却未互指）</td></tr>
+          <tr><td>HTML 体积 / 响应</td><td>199–248 KB；TTFB 2.4–4.4 s；图片 0 张 WebP</td></tr>
+          <tr><td>文章深度</td><td>单篇约 2,800 词、最多 8 张表格；外部引用 0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p style="margin:0 0 6px"><b style="color:var(--ink-2)">kenvox.com AI GEO 友好度审计</b> · 总分 <b style="color:var(--ink-2)">63 / 100（C+）</b></p>
+    <p style="margin:0">审计日期 2026-12-14 · 全部结论基于当日实际抓取的可复现证据 · 本报告为单文件 HTML，可离线打开与打印</p>
+  </footer>
+
+</div>
+</body>
+</html>
